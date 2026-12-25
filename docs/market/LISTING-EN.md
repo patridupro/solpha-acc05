@@ -101,7 +101,7 @@ REQUIREMENTS
 - You are responsible for checking Binance's current terms for your intended use of public market data, and for the legal and tax rules in your country.
 
 WHAT IS INCLUDED
-- Complete app source: index.html, app.js, signals.js, journal.js, billing.js, brand.js, styles.css, solpha-theme.css, service worker, web manifests, icons, privacy and terms page templates (Vietnamese, with English summary of privacy).
+- Complete app source: index.html, app.js, signals.js, journal.js, billing.js, styles.css, service worker, web manifests, icons, privacy and terms page templates (Vietnamese, with English summary of privacy).
 - worker/ — Cloudflare Worker source, wrangler.toml, tests and README (Vietnamese).
 - Android/TWA configuration, Play graphic assets, store listing draft and policy answers.
 - Documentation (Vietnamese): README with rule descriptions, PWA deployment guide, Google Play and monetisation guide, Worker deployment guide.

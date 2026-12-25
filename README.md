@@ -1,4 +1,4 @@
-# SOLPHA — Futures Desk · ETEK Power (SOL · BTC · ETH · thêm cặp tuỳ ý)
+# SOLPHA — Futures Desk (SOL · BTC · ETH · thêm cặp tuỳ ý)
 
 PWA theo dõi futures USDT-M đa khung (5M, 15M, 1H, 4H, 1D), RSI / EMA / Bollinger, cảnh báo khi **đồng pha + chạm band**.
 

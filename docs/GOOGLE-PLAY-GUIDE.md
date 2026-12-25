@@ -7,7 +7,7 @@ Cập nhật 12/11/2026. Mục tiêu: đưa web app SOLPHA (https://solpha.pages
 | Quyết định | Phương án | Hệ quả |
 |---|---|---|
 | **Pháp nhân phát hành** | (a) Tài khoản cá nhân · (b) Tài khoản tổ chức (công ty) | Cá nhân: 25 USD, xác minh CCCD, **bắt buộc thử nghiệm kín 12 người × 14 ngày** trước khi được phát hành. Tổ chức: cần mã D-U-N-S (xin miễn phí, tới 30 ngày), không phải thử nghiệm kín. Tiền bán app về tài khoản ngân hàng của pháp nhân này và chịu thuế theo pháp nhân này. |
-| **Thương hiệu** | (a) SOLPHA độc lập · (b) gắn ETEK Power | ETEK Power là công ty năng lượng. Gắn thương hiệu vào sản phẩm tín hiệu futures crypto bán cho công chúng là **rủi ro uy tín và pháp lý cho ETEK** nếu khách thua lỗ hoặc cơ quan quản lý hỏi tới. Khuyến nghị: SOLPHA độc lập, pháp nhân riêng. |
+| **Thương hiệu** | Đã chốt: **SOLPHA** độc lập | Icon nền tối, 3 thanh cyan/tím/lime (`icon.svg`, `icons/`). Không dùng tên hay logo của công ty khác trong app, listing và ảnh cửa hàng. |
 | **Mô hình thu phí** | (a) Gói đăng ký tháng/năm · (b) Mua một lần · (c) Miễn phí + affiliate Binance | (a)/(b) **bắt buộc** đi qua Google Play Billing, Google giữ 15% (doanh thu < 1 triệu USD/năm; gói đăng ký 15% từ ngày đầu). (c) không mất phí Google, không cần backend, nhưng doanh thu phụ thuộc khối lượng giao dịch của người dùng. |
 
 `packageId` (hiện đặt `app.solpha.desk` trong `twa-manifest.json`) **không đổi được** sau lần tải lên Play Console đầu tiên. Chốt tên trước.

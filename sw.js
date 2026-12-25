@@ -1,11 +1,30 @@
-const CACHE = "solpha-v44";
-// Chỉ nạp sẵn tệp trung tính + tệp thương hiệu SOLPHA. Tệp của bản web thường (icon.svg, manifest.webmanifest, icons/*.png)
-// KHÔNG nạp sẵn: chúng chỉ vào cache khi chính bản đó tải về (fetch handler bên dưới), nên máy dùng Play không lưu chúng.
+const CACHE = "solpha-v45";
 const ASSETS = [
-  "./", "./index.html", "./styles.css", "./signals.js", "./app.js", "./journal.js",
-  "./brand.js", "./solpha-theme.css", "./manifest-solpha.webmanifest", "./icons/solpha/icon-192.png", "./icons/solpha/icon-512.png",
-  "./privacy.html", "./terms.html",
-  "./fonts/roboto-latin-400.woff2", "./fonts/roboto-latin-500.woff2", "./fonts/roboto-latin-700.woff2", "./fonts/roboto-vietnamese-400.woff2", "./fonts/roboto-vietnamese-500.woff2", "./fonts/roboto-vietnamese-700.woff2", "./fonts/roboto-latin-ext-400.woff2", "./fonts/roboto-latin-ext-500.woff2", "./fonts/roboto-latin-ext-700.woff2"
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./signals.js",
+  "./app.js",
+  "./journal.js",
+  "./manifest.webmanifest",
+  "./icon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/maskable-192.png",
+  "./icons/maskable-512.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/favicon-32.png",
+  "./privacy.html",
+  "./terms.html",
+  "./fonts/roboto-latin-400.woff2",
+  "./fonts/roboto-latin-500.woff2",
+  "./fonts/roboto-latin-700.woff2",
+  "./fonts/roboto-latin-ext-400.woff2",
+  "./fonts/roboto-latin-ext-500.woff2",
+  "./fonts/roboto-latin-ext-700.woff2",
+  "./fonts/roboto-vietnamese-400.woff2",
+  "./fonts/roboto-vietnamese-500.woff2",
+  "./fonts/roboto-vietnamese-700.woff2"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -35,9 +54,7 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       const win = list.find((c) => "focus" in c);
-      // Giữ đúng thương hiệu khi mở lại từ thông báo (bản Play cần source=play).
-      const play = e.notification.data && e.notification.data.brand === "solpha";
-      return win ? win.focus() : self.clients.openWindow(play ? "./?source=play" : "./");
+      return win ? win.focus() : self.clients.openWindow("./");
     })
   );
 });

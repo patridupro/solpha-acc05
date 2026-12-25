@@ -82,10 +82,9 @@ test("không rò rỉ thương hiệu nội bộ: tên tệp, nội dung, metada
     }
   }
   // Không có tệp bị loại trừ lọt vào gói.
-  for (const gone of ["icon.svg", "manifest-solpha.webmanifest", "netlify.toml", "icons/etek-logo.png", "skills", "dist", "docs/PWA-DEPLOY-GUIDE.md", "docs/PWA-DEPLOY-GUIDE.pdf", "docs/GOOGLE-PLAY-GUIDE.md", "docs/GOOGLE-PLAY-GUIDE.pdf", "tools/build-commercial.js", "tests/commercial.test.js", "docs/play/POLICY-ANSWERS.md"]) {
+  for (const gone of ["brand.js", "solpha-theme.css", "manifest-solpha.webmanifest", "netlify.toml", "icons/etek-logo.png", "skills", "dist", "docs/PWA-DEPLOY-GUIDE.md", "docs/PWA-DEPLOY-GUIDE.pdf", "docs/GOOGLE-PLAY-GUIDE.md", "docs/GOOGLE-PLAY-GUIDE.pdf", "tools/build-commercial.js", "tests/commercial.test.js", "docs/play/POLICY-ANSWERS.md"]) {
     assert.ok(!has(gone), "không được có " + gone);
   }
-  assert.ok(R.forbiddenCount >= 8, "danh sách băm tệp nội bộ phải được dựng");
 });
 
 test("công cụ quét bắt được rò rỉ (kiểm chứng phía âm)", () => {
@@ -123,31 +122,22 @@ test("công cụ quét bắt được rò rỉ (kiểm chứng phía âm)", () =
 
 test("có đủ tệp chính", () => {
   const need = [
-    "index.html", "privacy.html", "terms.html", "app.js", "signals.js", "journal.js", "brand.js", "styles.css", "solpha-theme.css", "sw.js",
+    "index.html", "privacy.html", "terms.html", "app.js", "signals.js", "journal.js", "styles.css", "sw.js",
     "manifest.webmanifest", "twa-manifest.json", ".well-known/assetlinks.json", "_headers", "_redirects", ".nojekyll", "package.json", "VERSION",
-    "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
+    "icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
     "play-assets/icon-512.png", "play-assets/feature-graphic-1024x500.png", "tests/signals.test.js", "tools/make-icons.js", "tools/play-assets.js",
     "README.md", "LICENSE.md", "CHANGELOG.md", "docs/INSTALL.md", "docs/CUSTOMIZE.md", "docs/SUPPORT.md", "docs/ANDROID.md",
   ];
   for (const f of need) assert.ok(has(f), "thiếu " + f);
 });
 
-test("giao diện luôn là SOLPHA: data-brand, theme-color, không logo ngoài", () => {
+test("giao diện là SOLPHA: theme-color tối, bảng màu SOLPHA, không logo ngoài", () => {
   for (const f of ["index.html", "privacy.html", "terms.html"]) {
     const h = rd(f);
-    assert.match(h, /<html[^>]*data-brand="solpha"/, f);
-    assert.match(h, /<meta name="theme-color" content="#07080c"/, f);
-    assert.ok(!/data-src=/.test(h), f + " còn data-src");
-    assert.ok(!/class="etek-logo"/.test(h));
-    assert.match(h, /href="solpha-theme\.css"/, f);
+    assert.match(h, /theme-color" content="#07080c"/, f);
+    assert.match(h, /href="styles\.css"/, f);
   }
-  const idx = rd("index.html");
-  assert.match(idx, /<link rel="manifest" href="manifest\.webmanifest"/);
-  assert.match(idx, /<img class="logo" src="icons\/icon\.svg"/);
-  const brand = rd("brand.js");
-  assert.match(brand, /"solpha"/);
-  assert.ok(!/sessionStorage|URLSearchParams|referrer/.test(brand), "brand.js phải rút gọn, không có nhánh chọn thương hiệu");
-  assert.match(rd("solpha-theme.css"), /html\[data-brand="solpha"\]/);
+  assert.match(rd("styles.css"), /--cyan: #3ecbff/);
 });
 
 test("mọi đường dẫn tài nguyên trong HTML/manifest/sw đều tồn tại", () => {
@@ -169,7 +159,7 @@ test("mọi đường dẫn tài nguyên trong HTML/manifest/sw đều tồn t�
   const assets = JSON.parse(sw.match(/const ASSETS = (\[[\s\S]*?\]);/)[1]);
   assert.ok(assets.length > 10);
   assets.forEach((a) => check(a, "sw.js"));
-  for (const must of ["./index.html", "./solpha-theme.css", "./brand.js", "./manifest.webmanifest"]) assert.ok(assets.includes(must), must);
+  for (const must of ["./index.html", "./styles.css", "./icon.svg", "./manifest.webmanifest"]) assert.ok(assets.includes(must), must);
   assert.ok(!/manifest-solpha|icons\/solpha/.test(sw + rd("index.html") + rd("app.js")));
 });
 
@@ -208,7 +198,7 @@ test("placeholder đúng chỗ, không còn chữ giữ chỗ cũ, app chạy kh
     assert.match(h, /\{\{WEBSITE\}\}/, f);
     assert.ok(!/\[EMAIL\]|\[WEBSITE\]|\[TÊN PHÁP NHÂN/.test(h), f + " còn placeholder cũ");
   }
-  for (const f of ["index.html", "app.js", "sw.js", "brand.js", "signals.js", "journal.js", "styles.css", "solpha-theme.css", "manifest.webmanifest"]) {
+  for (const f of ["index.html", "app.js", "sw.js", "signals.js", "journal.js", "styles.css", "manifest.webmanifest"]) {
     assert.ok(!/\{\{/.test(rd(f)), f + " (tệp chạy được) không được chứa {{...}}");
     assert.ok(!/pages\.dev/.test(rd(f)), f + " không được hard-code tên miền");
   }

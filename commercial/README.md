@@ -37,9 +37,7 @@ app.js                Logic giao diện, lấy dữ liệu Binance, quét, thôn
 signals.js            Bộ máy tín hiệu + chỉ báo (EMA, RSI, ATR, Bollinger); tham số ở DEFAULTS
 journal.js            Nhật ký giao dịch
 billing.js            (tuỳ chọn) Thư viện Google Play Billing phía app
-brand.js              Khai báo thương hiệu rút gọn
-styles.css            Kiểu dáng gốc + biến màu (:root)
-solpha-theme.css      Giao diện tối SOLPHA (khối biến màu và các luật theo html[data-brand])
+styles.css            Giao diện tối SOLPHA + biến màu (:root)
 sw.js                 Service worker (cache + thông báo)
 manifest.webmanifest  Web App Manifest (tên, màu, icon)
 icons/                Bộ icon PNG + icon.svg (sinh lại bằng tools/make-icons.js)

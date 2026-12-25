@@ -31,21 +31,11 @@ Hạn chế: không mở được nguyên văn trang `support.google.com` từ m
 
 ---
 
-## R0. Thương hiệu: ĐÃ XỬ LÝ MỘT PHẦN (cập nhật sau BRAND-AUDIT)
+## R0. Thương hiệu: ĐÃ XỬ LÝ
 
-Bản Play chạy giao diện SOLPHA độc lập (`brand.js`, `solpha-theme.css`, `manifest-solpha.webmanifest`, `icons/solpha/`). Gói thương mại đóng gói riêng, kiểm toán BRAND-AUDIT kết luận **ĐẠT** (0 rò rỉ).
+Toàn bộ app (web và bản Play) chỉ còn **một thương hiệu SOLPHA**: bảng màu tối trong `styles.css`, icon `icon.svg` + `icons/`, `manifest.webmanifest`. Không còn nhánh chọn thương hiệu, không còn tệp của thương hiệu khác.
 
-Với bản Play, BRAND-AUDIT liệt kê P1-P4; các mục sau **đã sửa**:
-- **P1** (service worker nạp sẵn tệp bản web thường vào Cache Storage): `sw.js` chỉ còn precache tệp trung tính + tệp SOLPHA. **Cần chạy lại phép đo**: mở `/?source=play`, chờ `serviceWorker.ready`, xác nhận Cache Storage không chứa `icon.svg`, `manifest.webmanifest`, `icons/icon-*.png`, `maskable-*`, `apple-touch-icon`, `favicon-32` của bản web thường.
-- **P2** (mở lại từ thông báo/shortcut làm mất `source=play`): `sw.js` mở `./?source=play` khi bản Play, shortcut `twa-manifest.json` đã kèm `source=play`.
-- **P3** (URL pháp lý không có `?source=play`): `brand.js` ép giao diện SOLPHA cho `privacy.html`/`terms.html`, nên URL dán vào Play Console **không cần** kèm tham số.
-- **P4** (hướng dẫn `GOOGLE-PLAY-GUIDE.md` bảo nhập `#189848`): đã sửa.
-
-**Còn lại (chưa xử lý):**
-- **P5**: **chưa tách build Play riêng**. Mã nguồn tĩnh phục vụ cho bản Play vẫn chứa chuỗi/tệp của bản web thường (logo qua `data-src`, màu trong `styles.css`, nhánh trong `brand.js`, tệp `icons/*.png` gốc truy cập được cùng origin). Không hiển thị trong app, nhưng người cố tình xem nguồn sẽ thấy. Cách dứt điểm: dựng bản Play riêng (như `tools/build-commercial.js`) hoặc dùng origin riêng.
-- **P7**: chưa thử trên Android thật: nhánh `document.referrer = android-app://...` của `brand.js` và hành vi `fallbackType: customtabs` khi `assetlinks.json` chưa điền.
-- Shortcut "Quét ngay" (`/?scan=1&source=play`): tham số `scan` không được `app.js` đọc (vô nghĩa nhưng không ảnh hưởng duyệt); có thể bỏ shortcut.
-- Chạy lại `grep -ri etek` trên **thư mục build thực sự dùng cho Play** và quan sát Cache Storage trên máy thật trước khi gửi.
+**Còn lại:** chưa thử trên Android thật (hành vi `fallbackType: customtabs` khi `assetlinks.json` chưa khớp khoá ký của Google Play).
 
 ## R1. Chỉ dẫn giao dịch cụ thể bị coi là tư vấn tài chính
 
@@ -199,7 +189,7 @@ Với bản Play, BRAND-AUDIT liệt kê P1-P4; các mục sau **đã sửa**:
 Đánh dấu từng mục; mục nào chưa xong thì chưa gửi. Mục có "[ĐÃ CÓ]" là điều kiểm toán xác nhận đã đúng; vẫn nên kiểm lại trên bản build cuối.
 
 **Thương hiệu và nội dung app**
-- [ ] Thư mục build thực dùng cho Play: `grep -ri etek` không còn tệp/chuỗi hiện ra trong app; Cache Storage trên máy Play không chứa tệp bản web thường (R0, P1) [P1-P3 đã sửa trong mã; P5 chưa tách build Play]
+- [ ] Trên máy thật: tên, icon, màu trong app và trong ảnh cửa hàng đều là SOLPHA
 - [ ] Màn hình đầu có cảnh báo rủi ro + 18+ bắt buộc bấm đồng ý [ĐÃ CÓ: hộp "Trước khi dùng"]
 - [ ] Không còn chuỗi mệnh lệnh ("mua khi", "bán khi", "Vào ngay", "giữ", "không vào mới") và có chữ "tham khảo" ở mọi khối kế hoạch; thông báo đẩy không chứa giá vào/SL/TP
 - [ ] Không còn cột "Thắng", "đạt chuẩn", GIỮ/TẮT, ✓/✗, "BỎ LỠ", "Ưu tiên"; bảng Backtest/Tối ưu có dòng cảnh báo "kết quả quá khứ không bảo đảm"; backtest ghi đúng việc đã trừ phí

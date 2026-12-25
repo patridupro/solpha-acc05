@@ -156,7 +156,7 @@ async function diagnoseNet(errs) {
   if (navigator.onLine === false) return "offline";
   if (/\b(451|403)\b/.test(errs)) return "geo";
   let same = false;
-  try { const r = await fetch("./brand.js?_probe=" + Date.now(), { method: "HEAD", cache: "no-store" }); same = r.ok; } catch (_) {} // HEAD không đi qua service worker → phản ánh mạng thật
+  try { const r = await fetch("./manifest.webmanifest?_probe=" + Date.now(), { method: "HEAD", cache: "no-store" }); same = r.ok; } catch (_) {} // HEAD không đi qua service worker → phản ánh mạng thật
   if (!same) return navigator.onLine === false ? "offline" : "net";
   return /quá \d+ giây/.test(errs) && !/Failed to fetch|NetworkError|Load failed/i.test(errs) ? "slow" : "blocked";
 }
@@ -529,7 +529,7 @@ function nextHourLabel() {
 async function notify(title, body, tag = "solpha-alert") {
   if (!("Notification" in window)) return "Thiết bị không hỗ trợ thông báo";
   if (Notification.permission !== "granted") return "Quyền thông báo: " + Notification.permission;
-  const opts = { body, icon: (window.SOLPHA_BRAND && window.SOLPHA_BRAND.icon192) || "icons/icon-192.png", badge: (window.SOLPHA_BRAND && window.SOLPHA_BRAND.icon192) || "icons/icon-192.png", tag, renotify: true, vibrate: [300, 150, 300, 150, 300], requireInteraction: true, data: { brand: (window.SOLPHA_BRAND && window.SOLPHA_BRAND.id) || "web" } };
+  const opts = { body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag, renotify: true, vibrate: [300, 150, 300, 150, 300], requireInteraction: true };
   if ($("chkSound").checked) beep();
   // Chrome Android không cho dùng new Notification() — bắt buộc đi qua service worker.
   try {

@@ -89,13 +89,13 @@ Chi tiết từng tệp nằm trong `docs/CUSTOMIZE.md`. Tóm tắt:
 
 | Muốn đổi | Sửa ở đâu |
 |---|---|
-| Tên hiển thị | `index.html` (`<title>`, `<h1>`, `alt` của logo, `apple-mobile-web-app-title`, `description`), `manifest.webmanifest` (`name`, `short_name`, `description`), `privacy.html`, `terms.html`, `twa-manifest.json` (`name`, `launcherName`), `brand.js` (`name`) |
-| Màu | Biến CSS trong `:root` của `styles.css` **và** khối `html[data-brand="solpha"]` đầu `solpha-theme.css` (`--bg --card --line --text --muted --brand --cyan --violet --lime --gold --up --down --warn --raise --soft`); màu thanh trình duyệt: `<meta name="theme-color">` trong 3 tệp HTML, `theme_color`/`background_color` trong `manifest.webmanifest`, màu trong `twa-manifest.json` |
-| Logo/icon | Sửa `icons/icon.svg` (nền + hình), rồi sinh lại bộ PNG: |
+| Tên hiển thị | `index.html` (`<title>`, `<h1>`, `alt` của logo, `apple-mobile-web-app-title`, `description`), `manifest.webmanifest` (`name`, `short_name`, `description`), `privacy.html`, `terms.html`, `twa-manifest.json` (`name`, `launcherName`) |
+| Màu | Biến CSS trong `:root` của `styles.css` (`--bg --card --line --text --muted --brand --cyan --violet --lime --gold --up --down --warn --raise --soft`); màu thanh trình duyệt: `<meta name="theme-color">` trong 3 tệp HTML, `theme_color`/`background_color` trong `manifest.webmanifest`, màu trong `twa-manifest.json` |
+| Logo/icon | Sửa `icon.svg` (nền + hình), rồi sinh lại bộ PNG: |
 
 ```bash
 npm i playwright && npx playwright install chromium
-node tools/make-icons.js          # sinh icon-192/512, maskable-192/512, apple-touch-icon, favicon-32 từ icons/icon.svg vào icons/
+node tools/make-icons.js          # sinh icon-192/512, maskable-192/512, apple-touch-icon, favicon-32 từ icon.svg vào icons/
 node tools/play-assets.js         # (tuỳ chọn) icon 512 + feature graphic cho Google Play vào play-assets/
 ```
 Nếu đã có Chromium sẵn: `CHROMIUM_PATH=/đường/dẫn/chromium node tools/make-icons.js`. Sau khi đổi icon, tăng tên cache trong `sw.js` (`solpha-c1.0.0` → `solpha-c1.0.1`) để thiết bị cũ nạp icon mới.

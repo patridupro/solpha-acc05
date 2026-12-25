@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#189848" />
+  <meta name="theme-color" content="#07080c" />
   <link rel="preload" href="fonts/roboto-latin-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/roboto-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="description" content="SOLPHA — theo dõi điều kiện kỹ thuật đa khung cho nhiều cặp futures (SOL, BTC, ETH…): đồng pha + Bollinger, kế hoạch tham khảo." />
@@ -16,15 +16,13 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-  <script src="brand.js"></script>
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="solpha-theme.css" />
 </head>
 <body>
   <div class="bg"></div>
   <header class="top">
     <div class="brand">
-      <img class="logo" data-src="icon.svg" alt="SOLPHA" width="34" height="34" />
+      <img class="logo" src="icon.svg" alt="SOLPHA" width="34" height="34" />
       <div>
         <h1>SOLPHA</h1>
         <p>Futures Desk</p>
@@ -35,7 +33,6 @@
       <button id="btnNotify" class="btn ghost sm" aria-label="Bật cảnh báo">🔕 Bật báo</button>
       <button id="btnRefresh" class="btn primary icon" title="Quét ngay" aria-label="Quét ngay">⟳</button>
     </div>
-    <img class="etek-logo" data-src="icons/etek-logo.png" alt="ETEK Power" width="139" height="30" />
   </header>
   <nav class="pairbar" id="pairBar" aria-label="Cặp giao dịch"></nav>
   <section class="addpanel hidden" id="addPanel">

@@ -9,22 +9,25 @@
 @font-face { font-family: Roboto; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/roboto-latin-500.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: Roboto; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/roboto-latin-700.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 :root {
-  /* Bộ nhận diện ETEK Power: xanh chủ đạo #189848, nền trắng, chữ #262626 */
-  --bg: #f4f8f5;
-  --card: #ffffff;
-  --line: #dce8e0;
-  --text: #262626;
-  --muted: #6b6b6b;
-  --brand: #189848;
-  --brand-dark: #0e2e1c;
-  --tint: #eef6f0;
-  --cyan: #189848;
-  --violet: #189848;
-  --lime: #189848;
-  --gold: #189848;
-  --up: #189848;
-  --down: #d93b3b;
-  --warn: #c98a00;
+  /* Nhận diện SOLPHA: nền tối, cyan → tím, lime */
+  --bg: #07080c;
+  --card: #10131b;
+  --line: #1e2430;
+  --text: #e8edf7;
+  --muted: #8b95a8;
+  --brand: #3ecbff;
+  --brand-dark: #1a6d88;
+  --tint: #131a26;
+  --cyan: #3ecbff;
+  --violet: #9b5cff;
+  --lime: #c6ff3a;
+  --gold: #e2b84a;
+  --up: #3ee0a0;
+  --down: #ff5d73;
+  --warn: #ffb020;
+  --raise: #161b26;   /* ô/nút nổi nhẹ trên thẻ */
+  --soft: #1a202c;    /* nền chip/pill/thanh */
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: Roboto, "Segoe UI", system-ui, sans-serif; }
@@ -35,7 +38,7 @@ header, main, footer { position: relative; z-index: 1; }
   padding: 16px 22px; border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; gap: 12px; align-items: center; }
-.logo { border-radius: 10px; box-shadow: 0 0 24px rgba(24,152,72,.2); }
+.logo { border-radius: 10px; box-shadow: 0 0 24px rgba(62,224,160,.2); }
 h1 { margin: 0; font-size: 20px; letter-spacing: .08em; }
 .brand p, .muted, footer { color: var(--muted); }
 .brand p { margin: 2px 0 0; font-size: 12px; }
@@ -62,23 +65,23 @@ main { padding: 18px 22px 40px; display: grid; gap: 16px; max-width: 1280px; mar
 .meta-grid b { font-size: 15px; }
 .status-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .big { font-size: 22px; font-weight: 750; margin: 6px 0; }
-.status.ok { box-shadow: inset 0 0 0 1px rgba(24,152,72,.35); }
+.status.ok { box-shadow: inset 0 0 0 1px rgba(62,224,160,.35); }
 .status.bad { box-shadow: inset 0 0 0 1px rgba(217,59,59,.35); }
 .status.warn { box-shadow: inset 0 0 0 1px rgba(201,138,0,.35); }
 h2 { margin: 0; font-size: 14px; color: #262626; letter-spacing: .04em; text-transform: uppercase; }
 .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.pill { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: rgba(24,152,72,.12); color: var(--cyan); }
+.pill { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: rgba(62,224,160,.12); color: var(--cyan); }
 .pill.dim { background: #e6efe9; color: var(--muted); }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e6efe9; white-space: nowrap; }
 th { color: var(--muted); font-weight: 600; }
 .tag { padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; }
-.tag.tang { background: rgba(24,152,72,.12); color: var(--up); }
+.tag.tang { background: rgba(62,224,160,.12); color: var(--up); }
 .tag.giam { background: rgba(217,59,59,.12); color: var(--down); }
 .tag.sideway { background: #e6efe9; color: var(--muted); }
 .tag.upper { background: rgba(217,59,59,.16); color: var(--down); }
-.tag.lower { background: rgba(24,152,72,.16); color: var(--up); }
+.tag.lower { background: rgba(62,224,160,.16); color: var(--up); }
 .tag.in { background: #e6efe9; color: #6b6b6b; }
 .order {
   margin: 0; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -99,7 +102,7 @@ footer { text-align: center; padding: 8px 16px 28px; font-size: 12px; }
 }
 
 #trigCard .big { margin: 4px 0 10px; }
-#trigCard.trig-long { box-shadow: inset 0 0 0 1px rgba(24,152,72,.55); }
+#trigCard.trig-long { box-shadow: inset 0 0 0 1px rgba(62,224,160,.55); }
 #trigCard.trig-short { box-shadow: inset 0 0 0 1px rgba(217,59,59,.55); }
 #trigCard .muted { font-size: 12px; margin-top: 8px; }
 
@@ -115,7 +118,7 @@ footer { text-align: center; padding: 8px 16px 28px; font-size: 12px; }
 .seg input { display: none; }
 .seg span { display: block; padding: 8px 12px; font-size: 13px; color: var(--muted); }
 .seg label + label span { border-left: 1px solid var(--line); }
-.seg input[value="yes"]:checked + span { background: rgba(24,152,72,.18); color: var(--up); }
+.seg input[value="yes"]:checked + span { background: rgba(62,224,160,.18); color: var(--up); }
 .seg input[value="no"]:checked + span { background: rgba(217,59,59,.18); color: var(--down); }
 .seg input[value="na"]:checked + span { background: #e6efe9; color: var(--text); }
 .jnote { margin-top: 8px; }
@@ -178,7 +181,7 @@ tr.rphit td { background: rgba(217,59,59,.08); }
 .pairbar { position: sticky; top: 0; z-index: 20; display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); scrollbar-width: none; }
 .pairbar::-webkit-scrollbar { display: none; }
 .ptab { flex: 0 0 auto; display: grid; grid-template-columns: auto auto; grid-template-areas: "n b" "p c"; gap: 2px 10px; align-items: center; min-width: 112px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: #ffffff; color: var(--text); font: inherit; cursor: pointer; text-align: left; }
-.ptab.active { border-color: var(--cyan); background: linear-gradient(180deg, rgba(24,152,72,.16), rgba(24,152,72,.06)); box-shadow: 0 0 0 1px rgba(24,152,72,.35); }
+.ptab.active { border-color: var(--cyan); background: linear-gradient(180deg, rgba(62,224,160,.16), rgba(62,224,160,.06)); box-shadow: 0 0 0 1px rgba(62,224,160,.35); }
 .ptab .pname { grid-area: n; font-weight: 750; letter-spacing: .04em; }
 .ptab .pbadge { grid-area: b; justify-self: end; }
 .ptab .pprice { grid-area: p; font-size: 13px; color: #262626; }
@@ -187,7 +190,7 @@ tr.rphit td { background: rgba(217,59,59,.08); }
 .ptab.add { min-width: 48px; display: flex; justify-content: center; font-size: 22px; color: var(--cyan); }
 .pbadge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; letter-spacing: .04em; }
 .pbadge.wait { background: #e6efe9; color: var(--muted); }
-.pbadge.long { background: rgba(24,152,72,.2); color: var(--up); }
+.pbadge.long { background: rgba(62,224,160,.2); color: var(--up); }
 .pbadge.short { background: rgba(217,59,59,.2); color: var(--down); }
 .pbadge.warn { background: rgba(201,138,0,.2); color: var(--warn); }
 .hero .pair { display: flex; align-items: center; gap: 8px; }
@@ -217,11 +220,10 @@ footer { padding-bottom: 84px; }
   .ptab.add { min-width: 40px; padding: 6px 10px; }
 }
 
-/* ---- ETEK Power: header trắng, logo góc phải trên, thẻ nền trắng viền xanh nhạt ---- */
-.top { background: #fff; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "brand logo" "act act"; row-gap: 10px; }
+/* ---- Header và thẻ ---- */
+.top { background: #fff; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "brand brand" "act act"; row-gap: 10px; }
 .brand { grid-area: brand; }
 .top-actions { grid-area: act; }
-.etek-logo { grid-area: logo; height: 30px; width: auto; display: block; }
 h1 { color: var(--brand); }
 .logo { box-shadow: none; }
 .card { box-shadow: 0 1px 2px rgba(14,46,28,.06); }
@@ -239,7 +241,7 @@ h2 { color: var(--brand); }
 .order { border: 1px solid var(--line); }
 input, select, textarea { color: var(--text); }
 .tag.upper { background: rgba(217,59,59,.1); }
-.tag.lower { background: rgba(24,152,72,.12); }
+.tag.lower { background: rgba(62,224,160,.12); }
 @media (max-width: 900px) { .top { flex-direction: initial; align-items: center; } }
 
 /* ---- Phân nhóm LONG (xanh ▲) / SHORT (đỏ ▼) ---- */
@@ -247,7 +249,7 @@ input, select, textarea { color: var(--text); }
 .code.long { background: var(--up); }
 .code.short { background: var(--down); }
 .gtable tr.grp td { font-weight: 800; font-size: 12px; letter-spacing: .04em; padding: 8px; }
-.gtable tr.grp.long td { background: rgba(24,152,72,.1); color: var(--up); }
+.gtable tr.grp.long td { background: rgba(62,224,160,.1); color: var(--up); }
 .gtable tr.grp.short td { background: rgba(217,59,59,.08); color: var(--down); }
 .gtable tr.rl td:first-child { border-left: 4px solid var(--up); }
 .gtable tr.rs td:first-child { border-left: 4px solid var(--down); }
@@ -255,10 +257,10 @@ input, select, textarea { color: var(--text); }
 .gtable td, .gtable th { padding-left: 6px; padding-right: 6px; }
 .gtable td.nm small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
 .why { font-size: 12px; color: var(--muted); margin: 6px 0; padding: 6px 8px; border-radius: 8px; }
-.why.long { background: rgba(24,152,72,.06); }
+.why.long { background: rgba(62,224,160,.06); }
 .why.short { background: rgba(217,59,59,.05); }
 .sgrp { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px; }
-.sgrp.long { border-left-color: var(--up); background: rgba(24,152,72,.04); }
+.sgrp.long { border-left-color: var(--up); background: rgba(62,224,160,.04); }
 .sgrp.short { border-left-color: var(--down); background: rgba(217,59,59,.03); }
 .sgrp.both { border-left-color: var(--muted); }
 .sgrp-h { font-weight: 800; font-size: 12px; letter-spacing: .04em; }
@@ -289,16 +291,15 @@ input, select, textarea { color: var(--text); }
 .ptab .pmeta .ok { color: var(--up); font-weight: 800; }
 @media (min-width: 900px) { .rvbox { order: 3; } }
 
-/* ---- Header gọn 1 dòng: thương hiệu · nút · logo ETEK (góc phải trên) ---- */
-.top { grid-template-columns: auto 1fr auto; grid-template-areas: "brand act logo"; align-items: center; column-gap: 10px; padding: 8px 14px; }
+/* ---- Header gọn 1 dòng: thương hiệu · nút ---- */
+.top { grid-template-columns: auto 1fr; grid-template-areas: "brand act"; align-items: center; column-gap: 10px; padding: 8px 14px; }
 .top-actions { justify-content: flex-end; flex-wrap: nowrap; }
 .brand { gap: 8px; }
 .brand h1 { font-size: 17px; }
 .brand p { font-size: 11px; }
 .btn.sm { padding: 6px 10px; font-size: 13px; }
 .btn.icon { padding: 5px 0; width: 38px; font-size: 18px; line-height: 1; text-align: center; }
-.etek-logo { height: 24px; }
-@media (max-width: 520px) { .brand p { display: none; } .etek-logo { height: 20px; } .top { column-gap: 8px; padding: 8px 10px; } }
+@media (max-width: 520px) { .brand p { display: none; } .top { column-gap: 8px; padding: 8px 10px; } }
 
 /* ---- Bảng điều khiển (cockpit) ---- */
 .hero.cockpit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; }
@@ -310,7 +311,7 @@ input, select, textarea { color: var(--text); }
 .metaline { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
 .metaline b { color: var(--text); font-weight: 600; }
 .act { border-radius: 14px; padding: 12px; border: 2px solid var(--line); background: #fff; }
-.act.long { border-color: var(--up); background: rgba(24,152,72,.07); }
+.act.long { border-color: var(--up); background: rgba(62,224,160,.07); }
 .act.short { border-color: var(--down); background: rgba(217,59,59,.06); }
 .act.warn { border-color: var(--warn); background: rgba(201,138,0,.06); }
 .act-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
@@ -334,7 +335,7 @@ input, select, textarea { color: var(--text); }
 .tchip { display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
 .tchip .tl { font-size: 11px; font-weight: 700; color: var(--muted); }
 .tchip .ta { font-size: 18px; font-weight: 900; line-height: 1.1; color: var(--muted); }
-.tchip.tang { background: rgba(24,152,72,.08); border-color: rgba(24,152,72,.35); }
+.tchip.tang { background: rgba(62,224,160,.08); border-color: rgba(62,224,160,.35); }
 .tchip.tang .ta { color: var(--up); }
 .tchip.giam { background: rgba(217,59,59,.07); border-color: rgba(217,59,59,.35); }
 .tchip.giam .ta { color: var(--down); }
@@ -352,7 +353,7 @@ input, select, textarea { color: var(--text); }
 .act-tag.tp { background: var(--up); color: #fff; }
 .act-out { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .held { padding: 6px 8px; border-radius: 8px; margin-bottom: 6px; color: var(--text); }
-.held.short { background: rgba(217,59,59,.07); } .held.long { background: rgba(24,152,72,.08); }
+.held.short { background: rgba(217,59,59,.07); } .held.long { background: rgba(62,224,160,.08); }
 .tchip .tatr { font-size: 10.5px; font-weight: 700; color: var(--text); white-space: nowrap; margin-top: 2px; }
 .tchip .tatrp { font-size: 9.5px; color: var(--muted); }
 .act-tag.late { background: var(--warn); color: #fff; }
@@ -387,3 +388,136 @@ footer a { color: var(--brand); text-decoration: none; }
 .rpwrap, .btbox .table-wrap { max-width: 100%; }
 .gtable th { white-space: normal; vertical-align: bottom; }
 .gtable tr.grp td { white-space: normal; line-height: 1.35; }
+
+/* ======== Giao diện tối SOLPHA ======== */
+html:root,
+html:root body { background: var(--bg); color: var(--text); font-family: Roboto, "Segoe UI", Inter, system-ui, sans-serif; }
+
+/* Nền hào quang + thương hiệu */
+html:root .bg {
+  display: block; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(900px 420px at 10% -10%, rgba(62,203,255,.12), transparent 60%),
+    radial-gradient(700px 380px at 90% 0%, rgba(155,92,255,.12), transparent 55%),
+    radial-gradient(600px 300px at 70% 100%, rgba(198,255,58,.05), transparent 50%);
+}
+html:root .logo { box-shadow: 0 0 24px rgba(62,203,255,.22); }
+html:root .brand h1,
+html:root .legal h1 {
+  background: linear-gradient(90deg, #3ecbff, #9b5cff); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
+html:root .legal h1 { display: inline-block; }
+html:root h2 { color: var(--text); }
+html:root .legal h2 { color: var(--cyan); }
+
+/* Header, thanh cặp, điều hướng */
+html:root .top { background: rgba(7,8,12,.92); border-bottom-color: var(--line); }
+html:root .pairbar { background: rgba(7,8,12,.95); }
+html:root .addpanel { background: var(--card); }
+html:root .botnav { background: rgba(12,14,20,.97); border-top-color: var(--line); }
+html:root .botnav button { color: var(--muted); }
+html:root .botnav button.active { color: var(--cyan); }
+
+/* Thẻ */
+html:root .card { background: linear-gradient(180deg, #12151e, var(--card)); border-color: var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+html:root .status.ok { box-shadow: inset 0 0 0 1px rgba(62,224,160,.4); }
+html:root .status.bad { box-shadow: inset 0 0 0 1px rgba(255,93,115,.4); }
+html:root .status.warn { box-shadow: inset 0 0 0 1px rgba(255,176,32,.4); }
+html:root #trigCard.trig-long { box-shadow: inset 0 0 0 1px rgba(62,224,160,.6); }
+html:root #trigCard.trig-short { box-shadow: inset 0 0 0 1px rgba(255,93,115,.6); }
+
+/* Nút */
+html:root .btn { background: var(--raise); color: var(--text); border-color: var(--line); }
+html:root .btn.ghost { background: transparent; color: var(--cyan); border-color: rgba(62,203,255,.55); }
+html:root .btn.primary { background: linear-gradient(135deg, #1a6d88, #5b2ea8); border-color: #3b5bb0; color: #fff; }
+html:root .pnlwrap .btn { color: var(--text); }
+
+/* Pill / tag */
+html:root .pill { background: rgba(62,203,255,.12); color: var(--cyan); }
+html:root .pill.dim { background: var(--soft); color: var(--muted); }
+html:root .tag.tang { background: rgba(62,224,160,.14); color: var(--up); }
+html:root .tag.giam { background: rgba(255,93,115,.14); color: var(--down); }
+html:root .tag.sideway,
+html:root .tag.in { background: var(--soft); color: var(--muted); }
+html:root .tag.upper { background: rgba(255,93,115,.16); color: var(--down); }
+html:root .tag.lower { background: rgba(62,224,160,.16); color: var(--up); }
+html:root .code { color: #07080c; }
+
+/* Bảng, log, lệnh */
+html:root th,
+html:root td { border-bottom-color: var(--line); }
+html:root .log li,
+html:root .missedbox .mrow { border-bottom-color: var(--line); }
+html:root .rules { color: var(--text); }
+html:root .order { color: var(--text); background: #0b0e15; border-color: var(--line); }
+html:root tr.rphit td { background: rgba(255,93,115,.1); }
+html:root .missedbox .mrow.miss { background: rgba(255,93,115,.1); }
+html:root .bar { background: var(--soft); }
+html:root .gtable tr.grp.long td { background: rgba(62,224,160,.1); color: var(--up); }
+html:root .gtable tr.grp.short td { background: rgba(255,93,115,.1); color: var(--down); }
+html:root .why.long { background: rgba(62,224,160,.07); }
+html:root .why.short { background: rgba(255,93,115,.07); }
+html:root .sgrp { background: transparent; }
+html:root .sgrp.long { background: rgba(62,224,160,.05); }
+html:root .sgrp.short { background: rgba(255,93,115,.05); }
+
+/* Input / select / textarea */
+html:root select,
+html:root input,
+html:root textarea,
+html:root #journalCard input,
+html:root #journalCard select,
+html:root #journalCard textarea,
+html:root #jMonth,
+html:root #rpTime,
+html:root .settings input[type=number],
+html:root .settings select,
+html:root .addrow input { background: #0b0e15; color: var(--text); border-color: #2a3242; }
+html:root input[type=checkbox],
+html:root input[type=radio] { accent-color: var(--cyan); }
+html:root input::placeholder,
+html:root textarea::placeholder { color: #5d6678; }
+html:root input:focus,
+html:root select:focus,
+html:root textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(62,203,255,.2); }
+html:root .seg input[value="yes"]:checked + span { background: rgba(62,224,160,.2); color: var(--up); }
+html:root .seg input[value="no"]:checked + span { background: rgba(255,93,115,.2); color: var(--down); }
+html:root .seg input[value="na"]:checked + span { background: var(--soft); color: var(--text); }
+
+/* Tab cặp */
+html:root .ptab { background: var(--card); color: var(--text); border-color: var(--line); }
+html:root .ptab.active { border-color: var(--cyan); background: linear-gradient(180deg, rgba(62,203,255,.16), rgba(155,92,255,.08)); box-shadow: 0 0 0 1px rgba(62,203,255,.5); }
+html:root .ptab .pprice { color: var(--text); }
+html:root .ptab.add { color: var(--cyan); }
+html:root .pbadge.wait { background: var(--soft); color: var(--muted); }
+html:root .pbadge.long { background: rgba(62,224,160,.2); color: var(--up); }
+html:root .pbadge.short { background: rgba(255,93,115,.2); color: var(--down); }
+html:root .pbadge.warn { background: rgba(255,176,32,.2); color: var(--warn); }
+html:root .pchip { background: var(--card); border-color: var(--line); color: var(--text); }
+html:root .pchip button { background: var(--soft); color: var(--muted); }
+
+/* Range / Volume */
+html:root .rvbox { background: #0d111a; border-color: var(--line); }
+html:root .rvbar { background: var(--soft); }
+
+/* Ô hành động + dải khung giờ */
+html:root .act { background: var(--card); border-color: var(--line); }
+html:root .act.long { border-color: var(--up); background: rgba(62,224,160,.08); }
+html:root .act.short { border-color: var(--down); background: rgba(255,93,115,.08); }
+html:root .act.warn { border-color: var(--warn); background: rgba(255,176,32,.07); }
+html:root .act-grid > div { background: rgba(7,8,12,.55); border-color: var(--line); }
+html:root .act-tag.new { background: var(--text); color: #07080c; }
+html:root .act-tag.hold { background: transparent; color: var(--text); border-color: #2a3242; }
+html:root .act-tag.tp { background: var(--up); color: #07080c; }
+html:root .act-tag.late { background: var(--warn); color: #07080c; }
+html:root .held.short { background: rgba(255,93,115,.1); }
+html:root .held.long { background: rgba(62,224,160,.1); }
+html:root .tchip { background: var(--card); border-color: var(--line); }
+html:root .tchip.tang { background: rgba(62,224,160,.1); border-color: rgba(62,224,160,.4); }
+html:root .tchip.giam { background: rgba(255,93,115,.1); border-color: rgba(255,93,115,.4); }
+
+/* Trang pháp lý */
+html:root .legal .box { background: var(--tint); border-color: var(--line); }
+html:root a { color: var(--cyan); }
+html:root footer a { color: var(--cyan); }

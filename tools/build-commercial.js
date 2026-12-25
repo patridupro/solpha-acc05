@@ -144,66 +144,8 @@ const toPlaceholders = (t) =>
     .replace(/\[EMAIL\]/g, "{{CONTACT_EMAIL}}")
     .replace(/\[WEBSITE\]/g, "{{WEBSITE}}");
 
-const DARK_ROOT = `:root {
-  /* Bảng màu SOLPHA (tối). Đổi thương hiệu: sửa các biến này và khối html[data-brand="solpha"] trong solpha-theme.css */
-  --bg: #07080c;
-  --card: #10131b;
-  --line: #1e2430;
-  --text: #e8edf7;
-  --muted: #8b95a8;
-  --brand: #3ecbff;
-  --brand-dark: #1a6d88;
-  --tint: #131a26;
-  --cyan: #3ecbff;
-  --violet: #9b5cff;
-  --lime: #c6ff3a;
-  --gold: #e2b84a;
-  --up: #3ee0a0;
-  --down: #ff5d73;
-  --warn: #ffb020;
-  --raise: #161b26;
-  --soft: #1a202c;
-  color-scheme: dark;
-}`;
-
-const BRAND_JS = `/* SOLPHA — nhận diện thương hiệu của bản thương mại. Nạp đồng bộ trong <head>.
- * Muốn đổi tên/màu/logo: xem docs/CUSTOMIZE.md (tên trong index.html + manifest.webmanifest, màu trong solpha-theme.css, icon trong icons/). */
-(function () {
-  var BRAND = { id: "solpha", name: "SOLPHA", icon192: "icons/icon-192.png" };
-  document.documentElement.setAttribute("data-brand", BRAND.id);
-  window.SOLPHA_BRAND = BRAND;
-})();
-`;
-
-function transformStyles(css) {
-  css = sub(css, /:root\s*\{[\s\S]*?\n\}/, DARK_ROOT, "khối :root của styles.css");
-  css = sub(css, /\/\* ---- [^\n]*ETEK[^\n]*---- \*\//g, "/* ---- Header gọn, thẻ nền tối ---- */", "tiêu đề ETEK header", true);
-  css = sub(css, /\/\* ---- Header gọn 1 dòng:[^\n]*\*\//, "/* ---- Header gọn 1 dòng: thương hiệu · nút ---- */", "tiêu đề header gọn", true);
-  css = css.replace(/^\.etek-logo\s*\{[^}]*\}\s*\n/gm, "");
-  css = css.replace(/\.etek-logo\s*\{[^}]*\}\s*/g, "");
-  css = css.replace(/rgba\(\s*24\s*,\s*152\s*,\s*72\s*,/g, "rgba(62,224,160,");
-  css = css.replace(/#189848/gi, "var(--brand)");
-  return css;
-}
-
-function transformTheme(css) {
-  css = css.replace(/^.*\.etek-logo.*\n/gm, "");
-  css = css.replace(/^\/\*[^\n]*\*\/\n/, '/* Giao diện tối SOLPHA — áp dụng khi <html data-brand="solpha"> (brand.js và index.html đã đặt sẵn). Đổi màu: sửa khối biến CSS đầu tiên. */\n');
-  return css;
-}
-
-function transformHtml(html, opts) {
-  html = sub(html, /<html([^>]*)>/, (m, a) => (/data-brand=/.test(a) ? m : `<html${a} data-brand="solpha">`), "thẻ <html>");
-  html = html.replace(/<meta name="theme-color" content="[^"]*"\s*\/?>/, '<meta name="theme-color" content="#07080c" />');
-  html = html.replace(/^[ \t]*<img[^>]*class="etek-logo"[^>]*>[ \t]*\r?\n/gm, "");
-  if (opts && opts.index) {
-    html = sub(html, 'data-src="icon.svg"', 'src="icons/icon.svg"', "ảnh logo data-src");
-    html = sub(html, /href="icon\.svg"/, 'href="icons/icon.svg"', "link icon svg");
-  }
-  html = html.replace(/<img[^>]*data-src="[^"]*etek[^"]*"[^>]*>/gi, "");
-  html = toPlaceholders(html);
-  if (/data-src=/.test(html)) throw new Error("Còn thuộc tính data-src sau biến đổi HTML");
-  return html;
+function transformHtml(html) {
+  return toPlaceholders(html);
 }
 
 function transformSw(sw, version, assets) {
@@ -214,19 +156,13 @@ function transformSw(sw, version, assets) {
 
 function transformManifest(text) {
   const m = JSON.parse(text);
-  m.id = "./";
   m.start_url = "./";
-  m.icons = m.icons.map((i) => Object.assign({}, i, { src: i.src.replace("icons/solpha/", "icons/") }));
-  if (m.shortcuts) m.shortcuts = m.shortcuts.map((s) => Object.assign({}, s, {
-    url: s.url.replace(/&?source=play/, "").replace(/\?&/, "?"),
-    icons: (s.icons || []).map((i) => Object.assign({}, i, { src: i.src.replace("icons/solpha/", "icons/") })),
-  }));
   return JSON.stringify(m, null, 2) + "\n";
 }
 
 function transformTwa(text) {
   const t = JSON.parse(text);
-  const swap = (s) => (typeof s === "string" ? s.replace("https://solpha.pages.dev/icons/solpha/", "https://{{DOMAIN}}/icons/").replace("https://solpha.pages.dev/manifest-solpha.webmanifest", "https://{{DOMAIN}}/manifest.webmanifest") : s);
+  const swap = (s) => (typeof s === "string" ? toDomain(s) : s);
   const walk = (o) => {
     for (const k of Object.keys(o)) {
       if (o[k] && typeof o[k] === "object") walk(o[k]);
@@ -246,17 +182,6 @@ function transformApp(js) {
   js = js.replace(/cho phép solpha\.pages\.dev\./g, "cho phép trang web này.");
   if (DOMAIN_RE.test(js)) throw new Error("app.js còn tham chiếu solpha.pages.dev");
   DOMAIN_RE.lastIndex = 0;
-  return js;
-}
-
-function transformMakeIcons(js) {
-  js = js.replace(/^\/\/ Tạo bộ icon PWA[^\n]*\n\/\/ Chạy:[^\n]*\n/, "// Tạo bộ icon PWA (PNG 192/512, maskable, apple-touch, favicon) từ icons/icon.svg.\n// Chạy: node tools/make-icons.js   (đặt ICON_SRC / ICON_OUT để đổi tệp nguồn / thư mục đầu ra)\n");
-  js = js.replace(/process\.env\.ICON_SRC \|\| "icon\.svg"/, 'process.env.ICON_SRC || "icons/icon.svg"');
-  return js;
-}
-
-function transformPlayAssets(js) {
-  js = js.replace(/"icons\/solpha\/icon\.svg", "utf8"\);[^\n]*/, '"icons/icon.svg", "utf8");');
   return js;
 }
 
@@ -356,41 +281,32 @@ function build(options) {
   };
   const copy = (rel, as) => put(as || rel, read(rel));
 
-  // Tệp thương hiệu nội bộ KHÔNG được vào gói: ghi lại băm để kiểm tra trùng byte.
-  const forbidden = new Set();
-  const addForbidden = (rel) => { if (exists(rel)) forbidden.add(crypto.createHash("sha256").update(read(rel)).digest("hex")); };
-  ["icon.svg", "manifest.webmanifest", "icons/etek-logo.png"].forEach(addForbidden);
-  if (exists("icons")) for (const f of fs.readdirSync(path.join(ROOT, "icons"))) if (f.endsWith(".png")) addForbidden("icons/" + f);
-
   // --- mã nguồn app
   put("signals.js", read("signals.js")); // giữ nguyên từng byte
   put("journal.js", read("journal.js"));
   put("app.js", transformApp(readText("app.js")));
-  put("brand.js", BRAND_JS);
-  put("styles.css", transformStyles(readText("styles.css")));
-  put("solpha-theme.css", transformTheme(readText("solpha-theme.css")));
+  put("styles.css", read("styles.css"));
   const hasBilling = exists("billing.js");
   if (hasBilling) put("billing.js", read("billing.js"));
 
   // --- trang
-  put("index.html", transformHtml(readText("index.html"), { index: true }));
-  put("privacy.html", transformHtml(readText("privacy.html")));
-  put("terms.html", transformHtml(readText("terms.html")));
+  for (const f of ["index.html", "privacy.html", "terms.html"]) put(f, transformHtml(readText(f)));
 
-  // --- manifest, icon (bộ SOLPHA đặt ra icons/)
-  put("manifest.webmanifest", transformManifest(readText("manifest-solpha.webmanifest")));
-  const iconFiles = fs.readdirSync(path.join(ROOT, "icons", "solpha")).sort();
-  for (const f of iconFiles) copy("icons/solpha/" + f, "icons/" + f);
+  // --- manifest, icon
+  put("manifest.webmanifest", transformManifest(readText("manifest.webmanifest")));
+  copy("icon.svg");
+  const iconFiles = fs.readdirSync(path.join(ROOT, "icons")).filter((f) => f.endsWith(".png")).sort();
+  for (const f of iconFiles) copy("icons/" + f);
 
   // --- phông Roboto tự host (không gọi Google Fonts)
   const fontFiles = exists("fonts") ? fs.readdirSync(path.join(ROOT, "fonts")).sort() : [];
   for (const f of fontFiles) copy("fonts/" + f);
 
   // --- service worker (danh sách cache lập từ tệp thực sự có trong gói)
-  const assets = ["./", "./index.html", "./styles.css", "./solpha-theme.css", "./brand.js", "./signals.js", "./app.js", "./journal.js"];
+  const assets = ["./", "./index.html", "./styles.css", "./signals.js", "./app.js", "./journal.js"];
   if (hasBilling) assets.push("./billing.js");
-  assets.push("./manifest.webmanifest");
-  for (const f of iconFiles) if (/\.(png|svg)$/.test(f)) assets.push("./icons/" + f);
+  assets.push("./manifest.webmanifest", "./icon.svg");
+  for (const f of iconFiles) assets.push("./icons/" + f);
   for (const f of fontFiles) if (/\.woff2$/.test(f)) assets.push("./fonts/" + f);
   assets.push("./privacy.html", "./terms.html");
   put("sw.js", transformSw(readText("sw.js"), version, assets));
@@ -415,8 +331,8 @@ function build(options) {
 
   // --- công cụ + test
   if (exists("tests/signals.test.js")) copy("tests/signals.test.js");
-  if (exists("tools/make-icons.js")) put("tools/make-icons.js", transformMakeIcons(readText("tools/make-icons.js")));
-  if (exists("tools/play-assets.js")) put("tools/play-assets.js", transformPlayAssets(readText("tools/play-assets.js")));
+  if (exists("tools/make-icons.js")) copy("tools/make-icons.js");
+  if (exists("tools/play-assets.js")) copy("tools/play-assets.js");
   put("package.json", JSON.stringify({
     name: "solpha-futures-desk",
     version,
@@ -443,7 +359,7 @@ function build(options) {
   }
 
   // --- kiểm tra rò rỉ (bắt buộc)
-  const findings = scanDir(outDir, forbidden);
+  const findings = scanDir(outDir);
   if (findings.length) {
     const msg = findings.map((f) => `  - ${f.file}: ${f.rule}  «${f.sample}»`).join("\n");
     const err = new Error("PHÁT HIỆN RÒ RỈ THƯƠNG HIỆU:\n" + msg);
@@ -471,7 +387,7 @@ function build(options) {
     fs.writeFileSync(zipPath + ".sha256", `${sha}  ${path.basename(zipPath)}\n`);
     zipInfo = { path: zipPath, size: zip.length, sha256: sha, entries: entries.length, prefix };
   }
-  return { version, outDir, files, placeholders, forbiddenCount: forbidden.size, zip: zipInfo };
+  return { version, outDir, files, placeholders, zip: zipInfo };
 }
 
 function main() {
@@ -492,7 +408,7 @@ function main() {
   }
   console.log(`SOLPHA Futures Desk v${r.version} — ${r.files.length} tệp trong ${path.relative(ROOT, r.outDir)}/`);
   for (const f of r.files) console.log("  " + f);
-  console.log("\nQuét rò rỉ: SẠCH (tên tệp, nội dung văn bản, metadata PNG/SVG, băm tệp nội bộ " + r.forbiddenCount + " mục).");
+  console.log("\nQuét rò rỉ: SẠCH (tên tệp, nội dung văn bản, metadata PNG/SVG).");
   const keys = Object.keys(r.placeholders);
   if (keys.length) {
     console.log("\nPlaceholder người mua cần điền:");

@@ -43,7 +43,7 @@ SLA là mục tiêu thiện chí, không phải bảo đảm kết quả. Đây 
 ## Cập nhật
 
 - Bản cập nhật nhỏ (1.0.x) sửa lỗi và tương thích API; bản 1.x thêm tính năng không phá vỡ. Xem `CHANGELOG.md`.
-- Khi nâng cấp, so sánh bản mới với bản đã sửa của bạn bằng công cụ diff; các tệp thường bị bạn sửa nhiều nhất là `index.html`, `styles.css`, `solpha-theme.css`, `manifest.webmanifest`, `privacy.html`, `terms.html`, `icons/`.
+- Khi nâng cấp, so sánh bản mới với bản đã sửa của bạn bằng công cụ diff; các tệp thường bị bạn sửa nhiều nhất là `index.html`, `styles.css`, `manifest.webmanifest`, `privacy.html`, `terms.html`, `icons/`.
 - Sau thời hạn cập nhật miễn phí bạn vẫn dùng phiên bản đã mua mãi mãi theo `LICENSE.md`; bản mới hơn cần mua/gia hạn theo chính sách của Bên bán ({{CHÍNH SÁCH GIA HẠN}}).
 
 ## Tự khắc phục nhanh

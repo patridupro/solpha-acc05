@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
 const OUT = "play-assets";
-const svg = fs.readFileSync("icons/solpha/icon.svg", "utf8"); // thương hiệu SOLPHA (bản Play không dùng nhận diện ETEK)
+const svg = fs.readFileSync("icon.svg", "utf8");
 const b64 = (s) => Buffer.from(s).toString("base64");
 const feature = `<!doctype html><html><body style="margin:0;width:1024px;height:500px;background:#07080c;font-family:Roboto,Segoe UI,sans-serif;color:#e8edf7;position:relative;overflow:hidden">
   <div style="position:absolute;inset:0;background:radial-gradient(620px 340px at 8% -10%,rgba(62,203,255,.28),transparent 62%),radial-gradient(560px 320px at 96% 10%,rgba(155,92,255,.30),transparent 58%),radial-gradient(520px 260px at 70% 112%,rgba(198,255,58,.12),transparent 55%)"></div>

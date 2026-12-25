@@ -35,7 +35,7 @@ Phần chữ phụ đề (≤ 40 ký tự mỗi ảnh) đặt trên dải ngang 
 - Giao diện chế độ tối mặc định của app. Ngôn ngữ app: Tiếng Việt cho bộ ảnh vi-VN, và một bộ ảnh phụ đề tiếng Anh cho en-US dùng **cùng ảnh app** (app chỉ có tiếng Việt: ghi rõ ở mô tả; nếu muốn bộ en-US chính thống, cần giao diện tiếng Anh. Hiện app chưa có giao diện tiếng Anh, nên bộ en-US chỉ đổi phụ đề, đây là phương án chấp nhận được miễn mô tả nói rõ ngôn ngữ giao diện [Chưa xác nhận hướng dẫn của Play về điều này]).
 
 **Thương hiệu và pháp lý**
-- Không logo/chữ của thương hiệu hay công ty nào khác ngoài SOLPHA. Mở app với `?source=play` (hoặc bản cài từ Play) để `brand.js` gỡ logo bản web thường; kiểm bằng mắt từng ảnh (xem `REVIEW-RISKS.md` mục R0).
+- Không logo/chữ của thương hiệu hay công ty nào khác ngoài SOLPHA; kiểm bằng mắt từng ảnh.
 - Không logo/chữ **Binance** nổi bật. Dòng nhỏ "Binance Futures" trong thanh meta của app thì được (chỉ là nguồn dữ liệu), nhưng nên che nếu nó nằm trong khung chụp chính.
 - Không logo Google Play, không huy hiệu, không nhãn "Editor's choice", "Top", "#1".
 - Không ảnh người, không tiền thật, không xe sang, không biểu tượng tên lửa, không "to the moon".
@@ -93,7 +93,7 @@ Không đưa **ảnh nào chỉ có chữ khẩu hiệu**. Không ghép nhiều 
 
 ## 4. Quy trình chụp
 
-1. Đảm bảo bản chụp đã có chuỗi giao diện trung tính và không hiện logo thương hiệu khác (mở với `?source=play` hoặc cài bản internal testing từ Play lên máy chụp).
+1. Đảm bảo bản chụp đã có chuỗi giao diện trung tính và không hiện logo thương hiệu khác (mở bản web mới nhất hoặc cài bản internal testing từ Play lên máy chụp).
 2. Bật System UI Demo Mode (hoặc làm sạch thanh trạng thái bằng cách khác).
 3. Vào Cài đặt, nhập vốn 1000, rủi ro 1%. Vào Tín hiệu, chờ dấu thời gian ⚡ (luồng WebSocket đang chạy) và chờ cả 4 cặp "CHỜ"; riêng ảnh 4 và 5 (cách A) cần một kế hoạch thật ở trạng thái MỚI.
 4. Chụp thô từng màn theo bảng mục 2 (`adb exec-out screencap -p > shot-N.png` hoặc phím tắt thiết bị).

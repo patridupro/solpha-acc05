@@ -13,8 +13,8 @@
   "backgroundColor": "#07080C",
   "enableNotifications": true,
   "startUrl": "/?source=play",
-  "iconUrl": "https://solpha.pages.dev/icons/solpha/icon-512.png",
-  "maskableIconUrl": "https://solpha.pages.dev/icons/solpha/maskable-512.png",
+  "iconUrl": "https://solpha.pages.dev/icons/icon-512.png",
+  "maskableIconUrl": "https://solpha.pages.dev/icons/maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
@@ -23,10 +23,10 @@
   "appVersionName": "1.0.0",
   "appVersionCode": 1,
   "shortcuts": [
-    { "name": "Quét ngay", "shortName": "Quét", "url": "/?scan=1&source=play", "chosenIconUrl": "https://solpha.pages.dev/icons/solpha/icon-192.png" }
+    { "name": "Quét ngay", "shortName": "Quét", "url": "/?scan=1", "chosenIconUrl": "https://solpha.pages.dev/icons/icon-192.png" }
   ],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://solpha.pages.dev/manifest-solpha.webmanifest",
+  "webManifestUrl": "https://solpha.pages.dev/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {
     "playBilling": { "enabled": false }

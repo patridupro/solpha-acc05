@@ -22,7 +22,7 @@ Thương hiệu: SOLPHA độc lập. Không nhắc thương hiệu hay công ty
 | Email liên hệ | `[EMAIL]` |
 | Website | `[WEBSITE]` (trang giới thiệu SOLPHA, không dùng domain/logo của đơn vị khác) |
 | Điện thoại | Không bắt buộc, để trống |
-| URL Chính sách quyền riêng tư | `https://solpha.pages.dev/privacy.html` (đã sửa theo kiểm toán; còn chỗ trống `[TÊN PHÁP NHÂN]`, `[EMAIL]`, `[WEBSITE]` **chủ app phải tự điền** trước khi gửi duyệt). Không cần kèm `?source=play`: từ BRAND-AUDIT P3, `brand.js` ép giao diện SOLPHA cho hai trang pháp lý, URL trơn là đúng. Tương tự `https://solpha.pages.dev/terms.html`. |
+| URL Chính sách quyền riêng tư | `https://solpha.pages.dev/privacy.html` (đã sửa theo kiểm toán; còn chỗ trống `[TÊN PHÁP NHÂN]`, `[EMAIL]`, `[WEBSITE]` **chủ app phải tự điền** trước khi gửi duyệt). Dùng URL trơn, không cần tham số. Tương tự `https://solpha.pages.dev/terms.html`. |
 | Tên nhà phát triển | `[TÊN PHÁP NHÂN / CÁ NHÂN]` (không đặt tên có chữ "Binance", "Google", "Play", "Official") |
 
 Về từ khoá: Play **không có ô từ khoá** riêng. Từ khoá nằm tự nhiên trong tên, mô tả ngắn, mô tả đầy đủ. Không nhồi từ khoá (Metadata policy coi là metadata thừa/gây hiểu nhầm). Danh sách gợi ý để cài tự nhiên vào văn bản:

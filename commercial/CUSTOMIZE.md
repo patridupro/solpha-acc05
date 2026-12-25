@@ -112,20 +112,19 @@ Giao diện hiện bằng tiếng Việt, viết thẳng trong mã (không có h
 | Tên app | `index.html` | `<title>`, `<h1>` trong `.brand`, `alt` của ảnh logo, `<meta name="apple-mobile-web-app-title">`, `<meta name="description">` |
 | Tên app | `manifest.webmanifest` | `name`, `short_name`, `description` |
 | Tên app | `privacy.html`, `terms.html` | Tiêu đề và đoạn mô tả |
-| Tên app | `brand.js` | trường `name` |
 | Tên Android | `twa-manifest.json` | `name`, `launcherName`, `packageId` |
-| Màu nền, thẻ, chữ, viền | `styles.css` (khối `:root`) và `solpha-theme.css` (khối đầu `html[data-brand="solpha"]`) | `--bg`, `--card`, `--line`, `--text`, `--muted`, `--tint`, `--raise`, `--soft` |
-| Màu nhấn | cùng hai khối | `--brand` (nhấn chính), `--brand-dark`, `--cyan`, `--violet`, `--lime`, `--gold` |
-| Màu trạng thái | cùng hai khối | `--up` (tăng/Long), `--down` (giảm/Short), `--warn` (cảnh báo) |
-| Chữ gradient của tên | `solpha-theme.css` | luật `.brand h1`, `.legal h1` (`linear-gradient(90deg, #3ecbff, #9b5cff)`) |
-| Hào quang nền | `solpha-theme.css` | luật `.bg` (3 `radial-gradient`) |
+| Màu nền, thẻ, chữ, viền | `styles.css` (khối `:root`) | `--bg`, `--card`, `--line`, `--text`, `--muted`, `--tint`, `--raise`, `--soft` |
+| Màu nhấn | cùng khối đó | `--brand` (nhấn chính), `--brand-dark`, `--cyan`, `--violet`, `--lime`, `--gold` |
+| Màu trạng thái | cùng khối đó | `--up` (tăng/Long), `--down` (giảm/Short), `--warn` (cảnh báo) |
+| Chữ gradient của tên | `styles.css` (phần "Giao diện tối SOLPHA") | luật `.brand h1`, `.legal h1` (`linear-gradient(90deg, #3ecbff, #9b5cff)`) |
+| Hào quang nền | `styles.css` (phần "Giao diện tối SOLPHA") | luật `.bg` (3 `radial-gradient`) |
 | Màu thanh trình duyệt | `index.html`, `privacy.html`, `terms.html` | `<meta name="theme-color" content="#07080c">` |
 | Màu splash/PWA | `manifest.webmanifest` | `theme_color`, `background_color` |
 | Màu Android | `twa-manifest.json` | `themeColor`, `navigationColor`, `backgroundColor`... |
-| Logo/icon | `icons/icon.svg` | Nguồn vector (512×512). Sửa rồi chạy `node tools/make-icons.js` để sinh `icon-192/512.png`, `maskable-192/512.png`, `apple-touch-icon.png`, `favicon-32.png` |
+| Logo/icon | `icon.svg` | Nguồn vector (512×512). Sửa rồi chạy `node tools/make-icons.js` để sinh `icon-192/512.png`, `maskable-192/512.png`, `apple-touch-icon.png`, `favicon-32.png` |
 | Ảnh cửa hàng Google Play | `tools/play-assets.js` | Sửa chữ/màu trong tệp rồi `node tools/play-assets.js` để sinh lại `play-assets/` |
 
-Các màu trạng thái dùng cả trong `rgba(...)` ở `solpha-theme.css` (ví dụ `rgba(62,224,160,.14)` là `--up` với độ mờ). Nếu đổi `--up` hoặc `--down`, tìm và đổi các `rgba` tương ứng để đồng bộ.
+Các màu trạng thái dùng cả trong `rgba(...)` trong `styles.css` (ví dụ `rgba(62,224,160,.14)` là `--up` với độ mờ). Nếu đổi `--up` hoặc `--down`, tìm và đổi các `rgba` tương ứng để đồng bộ.
 
 ## 6. Lưu ý khi tách sản phẩm của bạn
 

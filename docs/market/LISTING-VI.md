@@ -99,7 +99,7 @@ YÊU CẦU
 - Bạn tự chịu trách nhiệm kiểm tra điều khoản hiện hành của Binance về việc dùng dữ liệu thị trường công khai cho mục đích của mình, cũng như quy định pháp luật và thuế ở nước bạn.
 
 TRONG GÓI CÓ GÌ
-- Toàn bộ mã nguồn app: index.html, app.js, signals.js, journal.js, billing.js, brand.js, styles.css, solpha-theme.css, service worker, manifest, icon, mẫu trang quyền riêng tư và điều khoản (tiếng Việt, có tóm tắt quyền riêng tư bằng tiếng Anh).
+- Toàn bộ mã nguồn app: index.html, app.js, signals.js, journal.js, billing.js, styles.css, service worker, manifest, icon, mẫu trang quyền riêng tư và điều khoản (tiếng Việt, có tóm tắt quyền riêng tư bằng tiếng Anh).
 - worker/ — mã Worker, wrangler.toml, test và README.
 - Cấu hình Android/TWA, ảnh cho Google Play, bản nháp listing và trả lời chính sách.
 - Tài liệu (tiếng Việt): README mô tả quy tắc, hướng dẫn triển khai PWA, hướng dẫn lên Google Play và thu phí, hướng dẫn triển khai Worker.

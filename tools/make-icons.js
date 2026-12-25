@@ -1,6 +1,5 @@
 // Tạo bộ icon PWA (PNG 192/512, maskable, apple-touch, favicon) từ icon.svg.
-// Chạy: node tools/make-icons.js   (ICON_SRC=icons/solpha/icon.svg ICON_OUT=icons/solpha cho bộ icon thương hiệu SOLPHA)
-// Chạy cơ bản: node tools/make-icons.js   (cần playwright + chromium; trên máy thường: npx playwright install chromium)
+// Chạy: node tools/make-icons.js   (cần playwright + chromium; trên máy thường: npx playwright install chromium)
 const { chromium } = require("playwright");
 const fs = require("fs");
 const SRC = process.env.ICON_SRC || "icon.svg", OUTDIR = process.env.ICON_OUT || "icons";
