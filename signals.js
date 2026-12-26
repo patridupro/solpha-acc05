@@ -18,6 +18,7 @@
     setups: { A: true, B: true, S1: true, S2: true, S3: true },
     // Short (crypto giảm nhanh, hồi nông → bộ riêng, không đối xứng với Long)
     sMinATR: 1.2, sVol: 1.3, s2MinATR: 1.3, s2Vol: 1.5, s2Lookback: 12, sBounceLookback: 6,
+    s2BandTouch: true,       // S2 chỉ tính khi 5M VÀ 15M cùng chạm BB dưới lúc thủng đáy
     sSlATR: 0.3, sMaxRiskATR: 2.5, s2RsiMin: 20,
     sCrashATR: 3, sH1RsiMin: 25, fundingMin: -0.0003, sTimeStopBars: 24,
     feeRate: 0.0008, // phí + trượt giá cả vào lẫn ra (~0.04%×2 taker), trừ vào R của mỗi lệnh trong backtest
@@ -238,8 +239,15 @@
     if (o.setups.S3 && htf.h1RejectUpper && res.volMult >= o.sVol && k.c < e21 && rsiOk) cands.push(["S3", bounceHigh + o.sSlATR * atr]);
     if (o.setups.S1 && touched && k.c < e21 && res.volMult >= o.sVol && rsiOk) cands.push(["S1", bounceHigh + o.sSlATR * atr]);
     // Điều chỉnh: không dùng S2 — 1D còn tăng thì thủng đáy rất dễ là bẫy.
-    if (o.setups.S2 && !corrective && k.c < prior12Low && res.atrMult >= o.s2MinATR && res.volMult >= o.s2Vol && rsi2Ok) cands.push(["S2", k.h + o.sSlATR * atr]);
+    // S2 là đánh theo đà phá đáy nên cả nến tín hiệu và 15M phải đang ở BB dưới; thủng đáy giữa dải thường chỉ là nhiễu.
+    let s2Band = null;
+    if (o.setups.S2 && !corrective && k.c < prior12Low && res.atrMult >= o.s2MinATR && res.volMult >= o.s2Vol && rsi2Ok) {
+      if (o.s2BandTouch && k.l > bb.lower) s2Band = `thủng đáy nhưng ${tfMinutes === 15 ? "15M" : "5M"} chưa chạm BB dưới`;
+      else if (o.s2BandTouch && htf.m15TouchLower === false) s2Band = "thủng đáy nhưng 15M chưa chạm BB dưới";
+      else cands.push(["S2", k.h + o.sSlATR * atr]);
+    }
     if (!cands.length) {
+      if (s2Band) return no(s2Band);
       if (!rsi2Ok || (!rsiOk && !(k.c < prior12Low))) return no(`RSI ${rsi.toFixed(0)} quá thấp`);
       if (res.volMult < o.sVol) return no(`volume ${res.volMult.toFixed(1)}× < ${o.sVol}×`);
       return no(touched ? "chưa đóng dưới EMA21" : "chưa có nhịp hồi chạm EMA21/BB mid, chưa thủng đáy 12 nến");
@@ -270,7 +278,9 @@
       res.setup = setup;
       res.side = "short";
       res.plan = { entries: [e1, e2, e3], entry, sl, tp1, tp2, risk, rr1: o.tp1R, rr2: (entry - tp2) / risk, slFromClose: sl - e1,
-        sizeFactor: setup === "S2" || res.momentum || corrective ? o.walkSize : 1, timeStopBars: o.sTimeStopBars, partialTP1: tp2Merged ? 0 : 0.5, corrective, tp2Merged };
+        sizeFactor: setup === "S2" || res.momentum || corrective ? o.walkSize : 1, timeStopBars: o.sTimeStopBars, partialTP1: tp2Merged ? 0 : 0.5, corrective, tp2Merged,
+        // S2: giá đóng lại trên cả đáy vừa thủng lẫn vùng vào → phá đáy thất bại, kế hoạch hết giá trị.
+        ...(setup === "S2" ? { failAbove: Math.max(prior12Low, e3), bandTouch: !!o.s2BandTouch } : {}) };
       return res;
     }
     return no(`SL quá xa (${lastRisk.toFixed(1)}×ATR)`);
@@ -393,6 +403,7 @@
   function addHtfTouches(ctx, c5, i) {
     ctx.htf.h1TouchLower = touchLowerHTF(ctx.a.P, ctx.a.idx, partialLow(c5, i, ctx.a, 60));
     ctx.htf.h4TouchLower = touchLowerHTF(ctx.b.P, ctx.b.idx, partialLow(c5, i, ctx.b, 240));
+    if (ctx.q) ctx.htf.m15TouchLower = touchLowerHTF(ctx.q.P, ctx.q.idx, partialLow(c5, i, ctx.q, 15));
     return ctx;
   }
   // Khung lớn "chạm BB dưới": 1 trong 2 nến đã đóng gần nhất chạm, hoặc nến đang chạy (đáy tạm tính) đã xuống dưới dải.

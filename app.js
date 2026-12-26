@@ -264,6 +264,7 @@ function sigOptions(sym = active) {
     allowBandWalk: g("solpha_walk"),
     allowCorrective: g("solpha_corrective"),
     allowMomentum4H: g("solpha_m4h"),
+    s2BandTouch: g("solpha_s2band"),
     setups: { A: g("solpha_setupA"), B: g("solpha_setupB"), S1: g("solpha_setupS1"), S2: g("solpha_setupS2"), S3: g("solpha_setupS3") }
   };
 }
@@ -288,6 +289,7 @@ function htfContext(map, align, funding, opt) {
     // 4H/1H chạm BB dưới: 2 nến đã đóng gần nhất, hoặc nến đang chạy đã xuống dưới dải.
     h1TouchLower: SolphaSignals.touchLowerHTF(P1, h1.candles.length - 2, h1.candles[h1.candles.length - 1].l),
     h4TouchLower: SolphaSignals.touchLowerHTF(P4, map["4h"].candles.length - 2, map["4h"].candles[map["4h"].candles.length - 1].l),
+    m15TouchLower: SolphaSignals.touchLowerHTF(SolphaSignals.prepare(map["15m"].candles), map["15m"].candles.length - 2, map["15m"].candles[map["15m"].candles.length - 1].l),
     d1Dir: align.d1, h4Dir: align.h4, h1Dir: align.h1,
     d1Mid: map["1d"].bb && map["1d"].bb.mid, d1Lower: map["1d"].bb && map["1d"].bb.lower,
     h1Close: h1.candles[h1.candles.length - 2].c, h1Ema21: P1.ema21[h1.candles.length - 2], h1Rsi: P1.rsi[h1.candles.length - 2],
@@ -371,6 +373,7 @@ function planStatus(sym, s) {
     if (!tp1At) {
       if (short ? k.h >= p.sl : k.l <= p.sl) return { code: "sl", t: k.t };
       if (short ? k.l <= p.tp1 : k.h >= p.tp1) { if (p.tp2Merged) return { code: "tpall", t: k.t }; tp1At = k.t; }
+      else if (short && p.failAbove && k.c > p.failAbove && k.t + 300000 <= Date.now()) return { code: "reclaim", t: k.t }; // phá đáy thất bại
     } else {
       if (short ? k.l <= p.tp2 : k.h >= p.tp2) return { code: "tp2", t: k.t };
       if (short ? k.h >= p.entry : k.l <= p.entry) return { code: "be", t: k.t };
@@ -643,7 +646,7 @@ function renderAction(sym) {
   const st = stOf(sym), box = $("actBox"); if (!box) return;
   if (!st.map) { box.className = "act wait err";
     box.innerHTML = st.error ? netBoxHtml(st.error) : `<div class="act-h"><span class="act-side">Đang quét…</span></div>`; return; }
-  const live = st.trig && (st.trig.find((x) => x.side && x.key === "5m") || st.trig.find((x) => x.side && x.key === "15m") || st.trig.find((x) => x.side));
+  const live = liveSignal(sym);
   const saved = live ? null : savedPlan(sym), x = live || (saved && saved.x), hm = hmVN;
   if (x) {
     const p = x.plan, coin = baseOf(sym), half = (p.sizeFactor || 1) < 1;
@@ -651,26 +654,31 @@ function renderAction(sym) {
     const riskUsd = acct * riskPct / 100, qty = riskUsd && p.risk ? riskUsd / p.risk : 0;
     // Khoảng cách SL/TP quy ra bội số ATR của khung nến tín hiệu (5M hoặc 15M) để cân đối.
     const atrK = x.key === "15m" ? "15m" : "5m", atrSig = atrOf(st, atrK), dA = (d) => (atrSig ? ` · ${fmt(Math.abs(d) / atrSig, 1)}×ATR ${atrK.toUpperCase()}` : "");
-    const sub = x.engine === "m4h" ? "Momentum 4H/1H" : `Setup ${x.setup}${x.corrective ? " · điều chỉnh" : ""} · nến ${x.label}`;
+    const sub = x.engine === "m4h" ? "Momentum 4H/1H" : `Setup ${x.setup}${x.setup === "S2" ? " thủng đáy" : ""}${x.corrective ? " · điều chỉnh" : ""} · nến ${x.label}${p.bandTouch ? " · lúc báo: 5M và 15M chạm BB dưới" : ""}`;
     // MỚI = nến tín hiệu vừa đóng; KẾ HOẠCH CÒN HIỆU LỰC = kế hoạch từ tín hiệu trước đó, còn trong thời gian hiệu lực.
     const ago = Math.round((Date.now() - planClose(x)) / 60000);
     // R:R nếu lấy giá hiện tại làm điểm vào: < 1 nghĩa là giá đã đi quá xa về phía TP1.
     const px = (st.ticker && st.ticker.last) || st.price, short = x.side === "short";
     const rrNow = px ? (short ? (px - p.tp1) / (p.sl - px) : (p.tp1 - px) / (px - p.sl)) : null;
+    // Giá đã vượt cả 3 mức vào về phía SL: R:R trông đẹp chỉ vì sát điểm dừng lỗ, không phải cơ hội tốt hơn.
+    const lastE = short ? Math.max(...p.entries) : Math.min(...p.entries);
+    const nearSL = px && (!saved || saved.status.code === "open") && (short ? px > lastE : px < lastE);
+    const feeR = p.risk > 0 ? (SolphaSignals.DEFAULTS.feeRate * p.entry) / p.risk : 0; // phí + trượt giá quy ra R
     const late = saved && saved.status.code === "open" && rrNow != null && rrNow < 1;
     const tag = !saved ? `<div class="act-tag new">MỚI · nến ${x.label} ${hm(x.t)} vừa đóng</div>`
       : saved.status.code === "tp1" ? `<div class="act-tag tp">GIÁ ĐÃ CHẠM MỤC TIÊU 1 lúc ${hm(saved.status.t)} (theo quy tắc: SL dời về giá vào, phần còn lại hướng tới mục tiêu 2)</div>`
       : `<div class="act-tag hold">KẾ HOẠCH CÒN HIỆU LỰC · nến ${x.label} ${hm(x.t)} (đóng ${ago}′ trước) · còn ${Math.max(0, Math.ceil((saved.exp - Date.now()) / 60000))}′</div>`
         + (late ? `<div class="act-tag late">GIÁ ĐÃ ĐI XA · R:R hiện tại chỉ 1:${fmt(Math.max(rrNow, 0), 1)} (dưới ngưỡng 1)</div>` : "");
+    const slTag = nearSL ? `<div class="act-tag late">GIÁ ĐÃ VƯỢT VÙNG VÀO · đang đi ngược kế hoạch, cách mức dừng lỗ ${fp(Math.abs(p.sl - px))}</div>` : "";
     box.className = "act " + x.side + (saved ? " hold" : "") + (late ? " late" : "");
-    box.innerHTML = `${tag}<div class="act-h"><span class="act-side">${x.side === "long" ? "▲ LONG" : "▼ SHORT"}</span><span class="act-sub">${sub}${half ? " · ½ khối lượng" : ""}</span></div>
+    box.innerHTML = `${tag}${slTag}<div class="act-h"><span class="act-side">${x.side === "long" ? "▲ LONG" : "▼ SHORT"}</span><span class="act-sub">${sub}${half ? " · ½ khối lượng" : ""}</span></div>
       <div class="act-grid">
         <div><span>Vùng vào tham khảo (3 mức)</span><b>${fp(p.entries[0])}</b><small>${fp(p.entries[1])} / ${fp(p.entries[2])}</small></div>
         ${saved && saved.status.code === "tp1" ? `<div><span>Mức dừng lỗ đã dời (tham khảo)</span><b>${fp(p.entry)}</b><small>hoà vốn · SL gốc ${fp(p.sl)}</small></div>` : `<div><span>Mức dừng lỗ tham khảo (SL)</span><b class="down">${fp(p.sl)}</b><small>−${fp(Math.abs(p.entry - p.sl))}${dA(p.entry - p.sl)}</small></div>`}
         <div><span>Mục tiêu tham khảo 1 · 1:${fmt(p.rr1, 1)}</span><b class="up">${fp(p.tp1)}</b><small>+${fp(Math.abs(p.tp1 - p.entry))}${dA(p.tp1 - p.entry)} · ${p.tp2Merged ? "kế hoạch kết thúc ở đây" : "kế hoạch chốt ½"}</small></div>
         ${p.tp2Merged ? `<div><span>Mục tiêu tham khảo 2</span><b class="muted">= TP1</b><small>${p.tp2Merged} chặn ngay sau TP1 → kế hoạch kết thúc ở TP1${p.timeStopBars ? " · hết hiệu lực sau " + Math.round(p.timeStopBars * 5 / 6) / 10 + "h nếu chưa chạm TP1" : ""}</small></div>` : `<div><span>Mục tiêu tham khảo 2 · 1:${fmt(p.rr2, 1)}</span><b class="up">${fp(p.tp2)}</b><small>+${fp(Math.abs(p.tp2 - p.entry))}${dA(p.tp2 - p.entry)}${p.timeStopBars ? " · hết hiệu lực sau " + Math.round(p.timeStopBars * 5 / 6) / 10 + "h nếu chưa chạm TP1" : ""}</small></div>`}
       </div>
-      <div class="act-foot">${rrNow != null && (!saved || saved.status.code === "open") ? `Nếu dùng giá hiện tại ${fp(px)} làm điểm vào, R:R là <b>1:${fmt(Math.max(rrNow, 0), 1)}</b> · ` : ""}${qty ? `Khối lượng gợi ý theo vốn và % rủi ro bạn nhập: <b>${fmtQty(qty)} ${coin}</b> ≈ $${fmt(qty * p.entry, 0)} · rủi ro $${fmt(riskUsd, 0)}` : "Nhập vốn và % rủi ro ở Cài đặt để xem khối lượng gợi ý"}</div>
+      <div class="act-foot">${feeR >= 0.25 ? `Phí và trượt giá ước tính ≈ <b>${fmt(feeR, 2)}R</b> mỗi lệnh (SL hẹp nên phí chiếm phần lớn). ` : ""}${rrNow != null && !nearSL && (!saved || saved.status.code === "open") ? `Nếu dùng giá hiện tại ${fp(px)} làm điểm vào, R:R là <b>1:${fmt(Math.max(rrNow, 0), 1)}</b> · ` : ""}${qty ? `Khối lượng gợi ý theo vốn và % rủi ro bạn nhập: <b>${fmtQty(qty)} ${coin}</b> ≈ $${fmt(qty * p.entry, 0)} · rủi ro $${fmt(riskUsd, 0)}` : "Nhập vốn và % rủi ro ở Cài đặt để xem khối lượng gợi ý"}</div>
       <div class="act-foot2">Giá trị do bạn nhập; app không biết hoàn cảnh tài chính của bạn.</div>`;
     return;
   }
@@ -678,7 +686,7 @@ function renderAction(sym) {
   const lean = up ? "Thiên tăng · chờ nến 5M đạt điều kiện" : dn ? "Thiên giảm · chờ nến 5M đạt điều kiện" : a.h4 === "giam" && a.h1 === "giam" ? "4H/1H giảm · chờ 5M+15M chạm BB dưới (Momentum)" : "Khung lớn chưa đồng pha · chưa đủ điều kiện";
   const miss = (st.trig || []).filter((t) => t.why && t.why[0]).slice(0, 3).map((t) => `<div><b>${t.label}</b> ${t.why[0]}</div>`).join("");
   box.className = "act " + (st.fire ? "warn" : "wait");
-  const out = lastOutcome(sym), OUT = { sl: "giá đã chạm mức dừng lỗ", tp2: "giá đã chạm mục tiêu 2", tpall: "giá đã chạm mục tiêu 1 (kế hoạch kết thúc ở mục tiêu 1)", be: "giá chạm mục tiêu 1 rồi quay về giá vào", open: "hết hiệu lực", tp1: "giá đã chạm mục tiêu 1, hết thời gian theo dõi" };
+  const out = lastOutcome(sym), OUT = { sl: "giá đã chạm mức dừng lỗ", tp2: "giá đã chạm mục tiêu 2", tpall: "giá đã chạm mục tiêu 1 (kế hoạch kết thúc ở mục tiêu 1)", be: "giá chạm mục tiêu 1 rồi quay về giá vào", open: "hết hiệu lực", reclaim: "giá đóng lại trên đáy vừa thủng (phá đáy thất bại)", tp1: "giá đã chạm mục tiêu 1, hết thời gian theo dõi" };
   const outTxt = out ? `<div class="act-out">Kế hoạch gần nhất: ${out.s.x.side.toUpperCase()} ${out.s.x.engine === "m4h" ? "M4H" : out.s.x.setup} nến ${hmVN(out.s.x.t)} → <b>${OUT[out.st.code]}</b>${out.st.t ? " lúc " + hmVN(out.st.t) : ""}</div>` : "";
   box.innerHTML = `<div class="act-h"><span class="act-side">${st.fire ? "CHÚ Ý" : "CHỜ"}</span><span class="act-sub">${lean}</span></div>${miss ? `<div class="act-miss">${miss}</div>` : ""}${outTxt}`;
 }
@@ -726,10 +734,15 @@ function renderPair(sym) {
   $("heroBadge").className = "pbadge " + bd.cls;
   $("heroBadge").textContent = bd.txt;
 }
+// Tín hiệu của nến vừa đóng, bỏ qua nếu giá đã chạm SL/TP hoặc phá đáy thất bại (nến 15M vừa đóng còn "mới" tới 15 phút).
+function liveSignal(sym) {
+  const t = stOf(sym).trig || [], ok = (x) => x.side && planStatus(sym, { x }).code === "open";
+  return t.find((x) => x.key === "5m" && ok(x)) || t.find((x) => x.key === "15m" && ok(x)) || t.find(ok) || null;
+}
 function badgeFor(sym) {
   const st = stOf(sym);
   if (!st.map) return { cls: "wait", txt: "…" };
-  const live = st.trig && st.trig.find((x) => x.side), saved = savedPlan(sym);
+  const live = liveSignal(sym), saved = savedPlan(sym);
   const side = live ? live.side : saved ? saved.x.side : null;
   if (side) return { cls: side, txt: side.toUpperCase() };
   if (st.fire) return { cls: "warn", txt: "CHÚ Ý" };
@@ -993,7 +1006,7 @@ renderLogs(); schedulePrice(); scheduleQuarter(); renderTabs(); refreshTickers(t
 })();
 
 // ---- Cài đặt: vốn/rủi ro dùng chung; các điều kiện tín hiệu lưu riêng từng cặp ----
-const SETTING_CHECKS = [["chkSetupA", "solpha_setupA"], ["chkSetupB", "solpha_setupB"], ["chkSetupS1", "solpha_setupS1"], ["chkSetupS2", "solpha_setupS2"], ["chkSetupS3", "solpha_setupS3"], ["chkCorrective", "solpha_corrective"], ["chkM4H", "solpha_m4h"], ["chkWalk", "solpha_walk"], ["chkSession", "solpha_session"]];
+const SETTING_CHECKS = [["chkSetupA", "solpha_setupA"], ["chkSetupB", "solpha_setupB"], ["chkSetupS1", "solpha_setupS1"], ["chkSetupS2", "solpha_setupS2"], ["chkSetupS3", "solpha_setupS3"], ["chkS2Band", "solpha_s2band"], ["chkCorrective", "solpha_corrective"], ["chkM4H", "solpha_m4h"], ["chkWalk", "solpha_walk"], ["chkSession", "solpha_session"]];
 function syncSettingsUI() {
   for (const [id, key] of SETTING_CHECKS) if ($(id)) $(id).checked = pget(key, "1") === "1";
 }
@@ -1091,7 +1104,8 @@ $("btnBacktest").addEventListener("click", async () => {
       { side: "short", code: "ALL", name: "Tất cả Short", desc: "S1 + S2 + S3, thuận xu hướng + điều chỉnh", o: { ...base, only: "short", setups: { S1: true, S2: true, S3: true } } },
       { side: "short", code: "TREND", name: "Thuận xu hướng", desc: "1D/4H/1H cùng giảm", o: { ...base, only: "short", shortRegime: "trend" } },
       { side: "short", code: "S1", name: "Hồi bị từ chối", desc: "Hồi chạm EMA21/BB giữa rồi bị đạp xuống", o: { ...base, only: "short", setups: { S1: true, S2: false, S3: false } } },
-      { side: "short", code: "S2", name: "Thủng đáy", desc: "Phá đáy 12 nến · ½ khối lượng", o: { ...base, only: "short", setups: { S1: false, S2: true, S3: false } } },
+      { side: "short", code: "S2", name: "Thủng đáy", desc: "Phá đáy 12 nến, 5M+15M chạm BB dưới · ½", o: { ...base, only: "short", s2BandTouch: true, setups: { S1: false, S2: true, S3: false } } },
+      { side: "short", code: "S2*", name: "Thủng đáy, không cần chạm BB", desc: "Quy tắc cũ, để so sánh", o: { ...base, only: "short", s2BandTouch: false, setups: { S1: false, S2: true, S3: false } } },
       { side: "short", code: "S3", name: "1H BB trên thất bại", desc: "1H chạm BB trên không giữ được", o: { ...base, only: "short", setups: { S1: false, S2: false, S3: true } } },
       { side: "short", code: "ĐC", name: "Điều chỉnh", desc: "1D còn tăng, giá thủng BB giữa 1D · ½", o: { ...base, only: "short", shortRegime: "corrective", allowCorrective: true } },
       { side: "short", code: "M4H", name: "Momentum 4H/1H", desc: "4H+1H, 15M+5M cùng chạm BB dưới · ½", o: { ...base, engine: "m4h", only: "short", allowMomentum4H: true } }

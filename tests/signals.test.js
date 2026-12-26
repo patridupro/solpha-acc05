@@ -116,3 +116,27 @@ console.log("trendDir 1D: OK");
   assert.strictEqual(S.touchLowerHTF(P, idx, lower + 5) , [idx, idx - 1].some((j) => c[j].l <= P.bb[j].lower));
 }
 console.log("4H/1H chạm BB dưới + nến giảm: OK");
+
+// 5) S2 thủng đáy: chỉ tính khi cả 5M và 15M chạm BB dưới; có mức "phá đáy thất bại".
+{
+  const T = Date.UTC(2026, 9, 9, 2, 0), n = 150, j = 148;
+  const mk = (drop) => {
+    // 30 nến dao động rộng rồi 12 nến đi ngang hẹp: BB còn rộng nên có thể thủng đáy 12 nến mà chưa chạm dải dưới.
+    const s = Array.from({ length: n }, (_, x) => { const wide = x < 136, p = 100 + (wide ? Math.sin(x / 2) * 1.2 : 0); return { t: T + (x - n) * 300000, o: p + 0.02, h: p + 0.25, l: p - 0.25, c: p, v: 100 }; });
+    s[j] = { t: s[j].t, o: 99.95, h: 100, l: 99.95 - drop - 0.05, c: 99.95 - drop, v: 260 };
+    return S.prepare(s);
+  };
+  const H2 = (x) => H({ h1Lower: 80, m15TouchLower: true, ...x }), only = { setups: { S1: false, S2: true, S3: false }, sessionFilter: false };
+  const run = (P2, h, o) => S.evaluate(P2, j, h, 5, { ...only, ...o });
+  const mid = mk(0.75), low = mk(1.3);
+  assert.ok(mid.candles[j].l > mid.bb[j].lower && low.candles[j].l <= low.bb[j].lower, "dữ liệu mẫu S2 phải có cả hai trường hợp");
+  const a = run(mid, H2({}));
+  assert.strictEqual(a.side, null); assert.match(a.why[0], /5M chưa chạm BB dưới/);
+  assert.strictEqual(run(mid, H2({}), { s2BandTouch: false }).setup, "S2", "quy tắc cũ (để so sánh) vẫn cho S2");
+  const b = run(low, H2({ m15TouchLower: false }));
+  assert.strictEqual(b.side, null); assert.match(b.why[0], /15M chưa chạm BB dưới/);
+  const c2 = run(low, H2({}));
+  assert.strictEqual(c2.setup, "S2", c2.why.join(";"));
+  assert.ok(c2.plan.failAbove >= Math.max(...c2.plan.entries) && c2.plan.failAbove < c2.plan.sl, "mức phá đáy thất bại nằm giữa vùng vào và SL");
+  console.log("S2 cần 5M+15M chạm BB dưới: OK");
+}

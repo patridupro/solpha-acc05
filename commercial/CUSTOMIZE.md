@@ -64,6 +64,7 @@ Mỗi tham số dưới đây là giá trị mặc định khi quét/backtest. C
 | `s2MinATR`, `s2Vol`, `s2Lookback` | 1.3, 1.5, 12 | S2: thủng đáy 12 nến, range ≥ 1.3 × ATR, volume ≥ 1.5 × TB (vào ½ khối lượng) |
 | `sBounceLookback` | 6 | S1: trong 6 nến gần nhất có nhịp hồi chạm EMA21/BB giữa |
 | `sSlATR`, `sMaxRiskATR` | 0.3, 2.5 | SL Short sát hơn (0.3 × ATR); bỏ lệnh nếu rủi ro > 2.5 × ATR |
+| `s2BandTouch` | true | S2 chỉ tính khi cả 5M và 15M chạm BB dưới lúc thủng đáy (có công tắc trong Cài đặt) |
 | `s2RsiMin` | 20 | RSI tối thiểu cho S2 |
 | `sCrashATR` | 3 | Chặn Short nếu trong 3 nến trước đó có nến range > 3 × ATR (vừa có cú sập lớn, chờ hồi) |
 | `sH1RsiMin` | 25 | Chặn Short nếu RSI 1H < 25 (quá bán) |

@@ -1,4 +1,4 @@
-const CACHE = "solpha-v45";
+const CACHE = "solpha-v46";
 const ASSETS = [
   "./",
   "./index.html",
